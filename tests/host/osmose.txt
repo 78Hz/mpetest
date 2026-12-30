@@ -1,0 +1,125 @@
+# MPETEST in the simulator, fed what an MPE / MPE+ controller sends
+wait 800
+expect verdict 0
+shot start.png
+# the FM-1's own key
+key 7 down 100
+wait 50
+expect own 1
+expect sounding 1
+key 7 up
+wait 400
+expect sounding 0
+# plain MPE: one key: values first, then the note, on channel 2
+midi TRS E1 00 40
+midi TRS D1 0A 00
+midi TRS B1 4A 00
+midi TRS 91 3C 50
+wait 100
+expect ch 2
+expect press 1280
+midi TRS D1 50 00
+midi TRS B1 4A 28
+# +-48: 1/48 of 8192 is a semitone (171 -> 100.2 cents): centre + 171 = 0x20AB: 2B 41
+midi TRS E1 2B 41
+wait 100
+expect cents 100
+expect timbre 5120
+expect verdict 4
+# a second key, bent the other way: the first keeps its own bend
+midi TRS E2 55 3E
+midi TRS D2 28 00
+midi TRS 92 43 40
+wait 100
+expect ch 3
+expect cents -100
+expect chord 2
+shot key_mpe.png
+midi TRS 81 3C 40
+midi TRS 82 43 40
+wait 600
+expect sounding 0
+expect verdict 5
+tap SEL
+wait 1400
+shot check_mpe.png
+# MPE+: CC87 before each; the range +-96 by RPN 0
+tap PLAY
+midi TRS B1 65 00
+midi TRS B1 64 00
+midi TRS B1 06 60
+midi TRS B1 65 7F
+midi TRS B1 64 7F
+wait 20
+expect range 96
+midi TRS B1 57 33
+midi TRS D1 40 00
+midi TRS 91 3C 50
+wait 50
+expect press 8243
+midi TRS B1 57 05
+midi TRS B1 4A 10
+wait 10
+expect timbre 2053
+# no CC87: the low bits are zero again
+midi TRS B1 4A 11
+wait 10
+expect timbre 2176
+midi TRS B1 57 40
+midi TRS E1 55 40
+wait 50
+# (85.5 / 8192) * 96 semitones
+expect cents 100
+midi TRS 92 40 50
+midi TRS 82 40 40
+wait 1400
+expect verdict 6
+shot check_plus.png
+tap SEL
+wait 1400
+shot log.png
+turn K2 -1
+midi TRS B2 57 33
+midi TRS D2 40 00
+wait 10
+expect press 8192
+turn K2 1
+midi TRS 81 3C 40
+# not MPE: everything on channel 1
+tap PLAY
+wait 50
+midi TRS 90 3C 50
+midi TRS 90 40 50
+wait 50
+expect verdict 1
+midi TRS 80 3C 40
+midi TRS 80 40 40
+# both of the Osmose's USB ports at once
+tap PLAY
+wait 50
+midi USB 91 3C 50
+midi USB 93 3C 50
+wait 1400
+expect verdict 2
+tap HOME
+tap SEL
+wait 1400
+shot check_double.png
+midi USB B0 7B 00
+wait 400
+expect sounding 0
+# the FM-1 as USB host
+turn K4 1
+usbh plug Osmose
+wait 1500
+usbh midi 95 45 60
+usbh midi D5 70 00
+wait 100
+expect ch 6
+expect sounding 1
+tap HOME
+wait 1400
+shot key_host.png
+usbh unplug
+wait 1500
+expect sounding 0

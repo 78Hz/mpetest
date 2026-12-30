@@ -1,0 +1,15 @@
+# MPETEST: a one-oscillator MPE / MPE+ tester for the M-VAVE FM-1 (fm1-base's tools/build.py)
+name = "MPETEST"
+id_prefix = "FM-1_78"           # package identity: dev builds FM-1_7800, releases FM-1_78XXYYZZ
+usb_manufacturer = "MPETEST"
+usb_product = "MPETEST FM-1"
+o2 = []
+vendored = ["fm1-base/"]
+words = "words.tsv"
+ble = false
+usb_host = true                 # the FM-1 can host the Osmose itself (powered hub), K4
+tagline = "one oscillator, and what your MPE controller really sends"
+licence = "MPL-2.0"
+author = "78Hz"
+description = "A one-oscillator synth for testing an MPE or MPE+ controller such as the Osmose: press is volume, aftertouch (CC74) is brightness, bend is pitch, and the screen shows the values, a checklist and the raw messages."
+tags = ["utility"]
